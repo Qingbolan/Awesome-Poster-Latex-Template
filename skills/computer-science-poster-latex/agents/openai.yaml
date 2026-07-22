@@ -1,0 +1,4 @@
+interface:
+  display_name: "Computer Science Poster LaTeX"
+  short_description: "Top-conference CS poster builder"
+  default_prompt: "Use $computer-science-poster-latex to create or adapt a polished LaTeX poster for a computer-science conference paper."

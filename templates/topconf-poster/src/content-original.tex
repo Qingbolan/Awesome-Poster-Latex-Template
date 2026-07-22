@@ -1,0 +1,114 @@
+\newcommand{\PosterPreviousWorkOriginal}{%
+  \begin{PosterAutoTextBlock}{95}{1500}{992}{390}{22}{18}
+      \raggedright
+      \setlength{\abovedisplayskip}{\PosterPx{4}}
+      \setlength{\belowdisplayskip}{\PosterPx{4}}
+      \begin{PosterNumberedList}
+        \item IM-GM is an instance of monotone submodular maximization under a
+          matroid constraint (thus NP-Hard).
+        \item Existing $(1 - 1/e - \epsilon)$-approximation algorithms adopt hill-climbing on
+          the following \textit{multilinear extension} of $\sigma(\cdot)$:
+      \end{PosterNumberedList}
+      \PosterDisplayEquation[0.70]{
+        F([x_1\ \ldots\ x_{|U|}])
+        =
+        \sum_{S \subseteq U}
+        \prod_{i \in S} x_i
+        \prod_{j \notin S}(1-x_j)\cdot\sigma(S).
+      }
+      \vspace{\PosterPx{2}}
+      \begin{itemize}[leftmargin=\PosterPx{42},label=$\bullet$,itemsep=0pt,topsep=0pt]
+        \item Prior work (Calinescu et al. SIAM J. Comput.'11; Badanidiyuru et al.
+          SODA'14) estimates $F([x_1\ \ldots\ x_{|U|}])$ by sampling, as it involves all $2^{|U|}$
+          possible $S$.
+      \end{itemize}
+  \end{PosterAutoTextBlock}%
+}
+
+\newcommand{\PosterMainIdeaOriginal}{%
+  \begin{PosterSectionStackPanel}{1144}{281}{1049}{515}{Main Idea}{45}{54}{35}
+    \begin{PosterStackBlock}{main-idea-list}{21}{17}
+      \raggedright
+      \setlength{\abovedisplayskip}{\PosterPx{4}}
+      \setlength{\belowdisplayskip}{\PosterPx{4}}
+      \begin{PosterBlueNumberedList}
+        \item \PosterLead{Approximating $\sigma$:} Adapt the previous approach (RR sets) to approximate
+          $\sigma(S)$ via set cover; specifically, we generate a collection $\mathcal{R}$ of RR sets, then
+          \PosterDisplayEquation[0.92]{
+            \sigma(S) \approx C \cdot \sum_{R \in \mathcal{R}} \mathbf{1}\{S \cap R \ne \emptyset\}.
+            \qquad
+            \left(C=\frac{|U|}{|\mathcal{R}|}\ \textrm{is constant}\right)
+          }
+        \item \PosterLead{Evaluating $F$:} Hill-climbing on $F(\cdot)$, with
+          \underline{\textbf{fast \& exact assessment of its value}}, motivated by plugging the set cover into $F(\cdot)$:
+          \PosterDisplayEquation[0.93]{
+            F([x_1\ \ldots\ x_{|U|}])
+            \approx C \cdot
+            \underbrace{
+              \sum_{R \in \mathcal{R}}
+              \sum_{S \subseteq U}
+              \prod_{i \in S} x_i
+              \prod_{j \notin S}(1-x_j)
+              \mathbf{1}\{S \cap R \ne \emptyset\}
+            }_{\spadesuit}.
+          }
+      \end{PosterBlueNumberedList}
+      \vspace{\PosterPx{2}}
+      Observation: $\spadesuit = (1-\prod_{i\in R}(1-x_i))$ (a computable form).
+    \end{PosterStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\PosterAlgorithmsGuaranteesOriginal}{%
+  \begin{PosterSectionStackPanel}{1146}{847}{1049}{1082}{Algorithms \& Guarantees}{47}{66}{35}
+    \begin{PosterFixedStackBlock}{algorithms-overview}{23}
+      \raggedright
+      \setlength{\abovedisplayskip}{\PosterPx{3}}
+      \setlength{\belowdisplayskip}{\PosterPx{3}}
+      \begin{PosterBlueNumberedList}
+        \item \PosterLead{AMP (main algorithm):} Given RR sets (thus any
+          $\Lambda_{\mathcal{R}}(S)=C\cdot\sum_{R\in\mathcal{R}}\mathbf{1}\{S\cap R\ne\emptyset\}$),
+          AMP maximizes $\Lambda_{\mathcal{R}}(S)$ via two steps:
+          \begin{PosterRomanList}
+            \item it uses hill-climbing to maximize $F_{\Lambda_{\mathcal{R}}}$ and returns a fractional solution
+              $\vec{x}=[x_1\ \ldots\ x_{|U|}]$ satisfying:
+              (a) $\vec{x}$ is a convex combination of $\{\mathbf{1}_I: I\in\mathbb{I}\}$;
+              (b) $x_1+\cdots+x_{|U|}$ is maximized.
+            \item It uses a \textit{deterministic} rounding scheme to convert $\vec{x}$ to a discrete set $S$
+              satisfying: (a) $S\in\mathbb{I}$; (b) $|S|$ is maximized;
+              (c) $\Lambda_{\mathcal{R}}(S)\ge F_{\Lambda_{\mathcal{R}}}(\vec{x})$.
+          \end{PosterRomanList}
+        \item \PosterLead{RAMP (scalable implementation):} RAMP improves AMP's efficiency by determining
+          the number of RR sets needed to achieve a $(1-1/e-\epsilon)$-approximation,
+          adapting the doubling strategy from OPIM-C (Tang et al. SIGMOD'18).
+      \end{PosterBlueNumberedList}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{multi-round-guarantees}{23}
+      \raggedright
+      \PosterSubhead{Guarantees using multi-Round IM as an example ($n$ users, $m$ edges; $T$ rounds in total, $k$ users per round):}
+      Known that approximating $\sigma(\cdot)$ needs $L=\sum_R |R|$ time in total (Tang et al. SIGMOD'14);
+
+      \PosterSubhead{Results of AMP:}
+      \begin{PosterResultTable}{|>{\raggedright\arraybackslash}p{\PosterPx{415}}|>{\centering\arraybackslash}p{\PosterPx{245}}|>{\centering\arraybackslash}p{\PosterPx{240}}|}
+        \hline
+        \PosterTableHeaderCell{Algorithm} &
+        \PosterTableHeaderCell{Time Complexity} &
+        \PosterTableHeaderCell{Approximation} \\
+        \hline
+        Calinescu et al. (\textit{SIAM J. Comput.'11}) & $O(n^7\cdot L)$ & \multirow{3}{*}{$1-1/e-\epsilon$} \\
+        \cline{1-2}
+        Badanidiyuru et al. (\textit{SODA'14}) & $O(nkT\cdot\epsilon^{-4}\cdot L)$ & \\
+        \cline{1-2}
+        \textbf{Our algorithm (AMP)} & $O(k\cdot\epsilon^{-1}\cdot L)$ & \\
+        \hline
+      \end{PosterResultTable}
+
+      \PosterSubhead{Results of RAMP (to achieve $(1-1/e-\epsilon)$-approximation w.p. $1-\delta$):}
+      \PosterDisplayEquation[0.87]{
+        \textrm{Time complexity}
+        =
+        O\!\left(T^2 k\epsilon^{-2}(\ln n+\ln(1/\delta))\cdot(m+k\epsilon^{-1}n)\right)
+      }
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}

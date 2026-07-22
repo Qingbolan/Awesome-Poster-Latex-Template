@@ -1,0 +1,479 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{poster-template-core}[2026/07/22 editable PPT-derived poster template core]
+
+\RequirePackage{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{tabularx}
+\RequirePackage{booktabs}
+\RequirePackage{colortbl}
+\RequirePackage{multirow}
+\RequirePackage{enumitem}
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{array}
+\RequirePackage{environ}
+\RequirePackage{anyfontsize}
+\usetikzlibrary{arrows.meta,shapes.arrows}
+
+% PowerPoint canvas exported by artifact-tool: 2245 x 3179 px at 96 dpi.
+\newcommand{\PosterCanvasWidthPx}{2245}
+\newcommand{\PosterCanvasHeightPx}{3179}
+\newcommand{\PosterPaperWidth}{23.3854167in}
+\newcommand{\PosterPaperHeight}{33.1145833in}
+
+\geometry{
+  paperwidth=\PosterPaperWidth,
+  paperheight=\PosterPaperHeight,
+  margin=0pt
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.12}
+
+\definecolor{PosterBlue}{HTML}{00467F}
+\definecolor{PosterOrange}{HTML}{F47C20}
+\definecolor{PosterText}{HTML}{222222}
+\definecolor{PosterMuted}{HTML}{44546A}
+\definecolor{PosterGray}{HTML}{666666}
+\definecolor{PptLightGray}{HTML}{E7E6E6}
+\definecolor{PptYellow}{HTML}{FFC000}
+\definecolor{PptBlue}{HTML}{2E75B6}
+\definecolor{PptSkyBlue}{HTML}{5B9BD5}
+\definecolor{PptGreen}{HTML}{70AD47}
+\definecolor{PptDarkGreen}{HTML}{548235}
+
+% Convert PPT pixels to TeX dimensions. PowerPoint uses 96 px per inch, while
+% PDF big points use 72 bp per inch, so 1 px = 0.75 bp. This avoids constructing
+% huge intermediate dimensions such as 1745in before division.
+\newcommand{\PosterPx}[1]{\dimexpr #1bp*3/4\relax}
+
+\newcommand{\PosterAt}[3]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west) {#3};
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterAtDim}[3]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt] at
+      ([xshift=#1,yshift=-#2]current page.north west) {#3};
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterBox}[5]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[
+      PosterOrange,
+      line width=\PosterPx{3},
+      rounded corners=\PosterPx{28}
+    ]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      rectangle ++(\PosterPx{#3},-\PosterPx{#4});
+    \node[
+      anchor=north,
+      fill=white,
+      inner xsep=\PosterPx{36},
+      inner ysep=0pt
+    ] at ([xshift=\dimexpr #1bp*3/4 + #3bp*3/8\relax,yshift=-\dimexpr #2bp*3/4 - 18bp*3/4\relax]current page.north west)
+      {{\sffamily\bfseries\color{PosterBlue}\fontsize{39}{43}\selectfont #5}};
+  \end{tikzpicture}%
+}
+
+\NewEnviron{PosterTextBlock}[5]{%
+  \PosterAt{#1}{#2}{%
+    \begin{minipage}[t][\PosterPx{#4}][t]{\PosterPx{#3}}
+      \sffamily\color{PosterText}\fontsize{#5}{\numexpr#5+5\relax}\selectfont
+      \BODY
+    \end{minipage}%
+  }%
+}
+
+\newsavebox{\PosterAutoTextMeasureBox}
+\newcount\PosterAutoTextFontSize
+\newif\ifPosterAutoTextContinue
+\newif\ifPosterAutoTextOverflow
+\newif\ifPosterShowOverflowMarkers
+\PosterShowOverflowMarkersfalse
+
+\newcommand{\PosterAutoTextStyle}[1]{%
+  \sffamily\color{PosterText}\fontsize{#1}{\numexpr#1+5\relax}\selectfont
+}
+
+\newcommand{\PosterAutoTextOverflowWarning}[6]{%
+  \PackageWarning{poster-template-core}{%
+    PosterAutoTextBlock at (#1,#2) exceeds #3x#4 px even at #6 pt%
+  }%
+  \ifPosterShowOverflowMarkers
+    \PosterAt{#1}{#2}{%
+      \begin{tikzpicture}
+        \draw[red,line width=\PosterPx{3}]
+          (0,0) rectangle (\PosterPx{#3},-\PosterPx{#4});
+      \end{tikzpicture}%
+    }%
+  \fi
+}
+
+\NewEnviron{PosterAutoTextBlock}[6]{%
+  \begingroup
+    \PosterAutoTextFontSize=#5\relax
+    \PosterAutoTextOverflowfalse
+    \PosterAutoTextContinuetrue
+    \loop
+      \setbox\PosterAutoTextMeasureBox=\vbox{%
+        \begin{minipage}{\PosterPx{#3}}
+          \PosterAutoTextStyle{\the\PosterAutoTextFontSize}%
+          \BODY\par
+        \end{minipage}%
+      }%
+      \ifdim\dimexpr\ht\PosterAutoTextMeasureBox+\dp\PosterAutoTextMeasureBox\relax>\PosterPx{#4}%
+        \ifnum\PosterAutoTextFontSize>#6\relax
+          \advance\PosterAutoTextFontSize by -1\relax
+          \PosterAutoTextContinuetrue
+        \else
+          \PosterAutoTextOverflowtrue
+          \PosterAutoTextContinuefalse
+        \fi
+      \else
+        \PosterAutoTextContinuefalse
+      \fi
+    \ifPosterAutoTextContinue
+    \repeat
+    \ifPosterAutoTextOverflow
+      \PosterAutoTextOverflowWarning{#1}{#2}{#3}{#4}{#5}{#6}%
+    \fi
+    \xdef\PosterLastAutoTextFontSize{\the\PosterAutoTextFontSize}%
+  \endgroup
+  \PosterAt{#1}{#2}{%
+    \begin{minipage}[t][\PosterPx{#4}][t]{\PosterPx{#3}}
+      \PosterAutoTextStyle{\PosterLastAutoTextFontSize}%
+      \BODY
+    \end{minipage}%
+  }%
+}
+
+\newcommand{\PosterImage}[5]{%
+  \PosterAt{#1}{#2}{\includegraphics[width=\PosterPx{#3},height=\PosterPx{#4},keepaspectratio]{#5}}%
+}
+
+\newcommand{\PosterMedia}[5]{%
+  \PosterAt{#1}{#2}{\includegraphics[width=\PosterPx{#3},height=\PosterPx{#4}]{#5}}%
+}
+
+\newcommand{\PosterArrow}[6]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[
+      #5,
+      line width=\PosterPx{#6},
+      line cap=round,
+      -{Latex[length=9bp,width=6.75bp]}
+    ]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      -- ([xshift=\PosterPx{#3},yshift=-\PosterPx{#4}]current page.north west);
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterLine}[6]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[#5,line width=\PosterPx{#6},line cap=round]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      -- ([xshift=\PosterPx{#3},yshift=-\PosterPx{#4}]current page.north west);
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterHLineDim}[4]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[#4,line width=\PosterPx{1},line cap=round]
+      ([xshift=#1,yshift=-#2]current page.north west)
+      -- ([xshift=#3,yshift=-#2]current page.north west);
+  \end{tikzpicture}%
+}
+
+\newdimen\PosterStackPanelX
+\newdimen\PosterStackPanelY
+\newdimen\PosterStackPanelWidth
+\newdimen\PosterStackPanelHeight
+\newdimen\PosterStackContentX
+\newdimen\PosterStackContentRight
+\newdimen\PosterStackContentWidth
+\newdimen\PosterStackCursorY
+\newdimen\PosterStackEndY
+\newdimen\PosterStackSectionGap
+\newdimen\PosterStackRuleGap
+\newdimen\PosterStackBlockGap
+\newdimen\PosterStackMeasuredHeight
+\newdimen\PosterStackRemainingHeight
+\newcount\PosterStackFontSize
+\newsavebox{\PosterStackMeasureBox}
+\newif\ifPosterStackFirstBlock
+\newif\ifPosterStackContinue
+\newif\ifPosterStackOverflow
+
+\PosterStackSectionGap=\PosterPx{12}
+\PosterStackRuleGap=\PosterPx{16}
+\PosterStackBlockGap=\PosterPx{8}
+
+\newcommand{\PosterStackTextStyle}[1]{%
+  \sffamily\color{PosterText}\fontsize{#1}{\numexpr#1+5\relax}\selectfont
+}
+
+\newcommand{\PosterStackStart}[7]{%
+  \global\PosterStackPanelX=\PosterPx{#1}%
+  \global\PosterStackPanelY=\PosterPx{#2}%
+  \global\PosterStackPanelWidth=\PosterPx{#3}%
+  \global\PosterStackPanelHeight=\PosterPx{#4}%
+  \global\PosterStackContentX=\dimexpr\PosterStackPanelX+\PosterPx{#5}\relax
+  \global\PosterStackContentRight=\dimexpr\PosterStackPanelX+\PosterStackPanelWidth-\PosterPx{#5}\relax
+  \global\PosterStackContentWidth=\dimexpr\PosterStackContentRight-\PosterStackContentX\relax
+  \global\PosterStackCursorY=\dimexpr\PosterStackPanelY+\PosterPx{#6}\relax
+  \global\PosterStackEndY=\dimexpr\PosterStackPanelY+\PosterStackPanelHeight-\PosterPx{#7}\relax
+  \global\PosterStackFirstBlocktrue
+}
+
+\newcommand{\PosterStackDivider}{%
+  \ifPosterStackFirstBlock
+    \global\PosterStackFirstBlockfalse
+  \else
+    \global\advance\PosterStackCursorY by \PosterStackSectionGap
+    \PosterHLineDim{\PosterStackContentX}{\PosterStackCursorY}{\PosterStackContentRight}{PosterOrange}%
+    \global\advance\PosterStackCursorY by \PosterStackRuleGap
+  \fi
+}
+
+\newcommand{\PosterStackOverflowWarning}[1]{%
+  \PackageWarning{poster-template-core}{%
+    PosterStackBlock '#1' exceeds remaining panel height%
+  }%
+}
+
+\newcommand{\PosterStackPanelOverflowWarning}[1]{%
+  \ifdim\dimexpr\PosterStackCursorY-\PosterStackBlockGap\relax>\PosterStackEndY
+    \PackageWarning{poster-template-core}{PosterSectionStackPanel '#1' overflowed its panel}%
+  \fi
+}
+
+\NewEnviron{PosterStackBlock}[3]{%
+  \PosterStackDivider
+  \PosterStackFontSize=#2\relax
+  \PosterStackOverflowfalse
+  \PosterStackContinuetrue
+  \PosterStackRemainingHeight=\dimexpr\PosterStackEndY-\PosterStackCursorY\relax
+  \loop
+    \setbox\PosterStackMeasureBox=\vbox{%
+      \begin{minipage}{\PosterStackContentWidth}
+        \PosterStackTextStyle{\the\PosterStackFontSize}%
+        \BODY\par
+      \end{minipage}%
+    }%
+    \PosterStackMeasuredHeight=\dimexpr\ht\PosterStackMeasureBox+\dp\PosterStackMeasureBox\relax
+    \ifdim\PosterStackMeasuredHeight>\PosterStackRemainingHeight
+      \ifnum\PosterStackFontSize>#3\relax
+        \advance\PosterStackFontSize by -1\relax
+        \PosterStackContinuetrue
+      \else
+        \PosterStackOverflowtrue
+        \PosterStackContinuefalse
+      \fi
+    \else
+      \PosterStackContinuefalse
+    \fi
+  \ifPosterStackContinue
+  \repeat
+  \ifPosterStackOverflow
+    \PosterStackOverflowWarning{#1}%
+  \fi
+  \edef\PosterStackCurrentFontSize{\the\PosterStackFontSize}%
+  \PosterAtDim{\PosterStackContentX}{\PosterStackCursorY}{%
+    \begin{minipage}{\PosterStackContentWidth}
+      \PosterStackTextStyle{\PosterStackCurrentFontSize}%
+      \BODY
+    \end{minipage}%
+  }%
+  \global\advance\PosterStackCursorY by \PosterStackMeasuredHeight
+  \global\advance\PosterStackCursorY by \PosterStackBlockGap
+}
+
+\NewEnviron{PosterFixedStackBlock}[2]{%
+  \PosterStackDivider
+  \setbox\PosterStackMeasureBox=\vbox{%
+    \begin{minipage}{\PosterStackContentWidth}
+      \PosterStackTextStyle{#2}%
+      \BODY\par
+    \end{minipage}%
+  }%
+  \PosterStackMeasuredHeight=\dimexpr\ht\PosterStackMeasureBox+\dp\PosterStackMeasureBox\relax
+  \PosterAtDim{\PosterStackContentX}{\PosterStackCursorY}{%
+    \begin{minipage}{\PosterStackContentWidth}
+      \PosterStackTextStyle{#2}%
+      \BODY
+    \end{minipage}%
+  }%
+  \global\advance\PosterStackCursorY by \PosterStackMeasuredHeight
+  \global\advance\PosterStackCursorY by \PosterStackBlockGap
+  \ifdim\dimexpr\PosterStackCursorY-\PosterStackBlockGap\relax>\PosterStackEndY
+    \PosterStackOverflowWarning{#1}%
+  \fi
+}
+
+\NewEnviron{PosterSectionStackPanel}[8]{%
+  \PosterBox{#1}{#2}{#3}{#4}{#5}%
+  \PosterStackStart{#1}{#2}{#3}{#4}{#6}{#7}{#8}%
+  \BODY
+  \PosterStackPanelOverflowWarning{#5}%
+}
+
+\newcommand{\PosterFilledRoundRect}[5]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[#5,rounded corners=\PosterPx{8}]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      rectangle ++(\PosterPx{#3},-\PosterPx{#4});
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterOutlinedRoundRect}[6]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[#5,line width=\PosterPx{#6},rounded corners=\PosterPx{8}]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      rectangle ++(\PosterPx{#3},-\PosterPx{#4});
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterDashedRoundRect}[6]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[#5,line width=\PosterPx{#6},rounded corners=\PosterPx{18},dash pattern=on \PosterPx{6} off \PosterPx{4}]
+      ([xshift=\PosterPx{#1},yshift=-\PosterPx{#2}]current page.north west)
+      rectangle ++(\PosterPx{#3},-\PosterPx{#4});
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterRightArrowShape}[5]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[
+      single arrow,
+      single arrow head extend=\PosterPx{4},
+      single arrow tip angle=55,
+      fill=#5,
+      draw=none,
+      minimum width=\PosterPx{#3},
+      minimum height=\PosterPx{#4},
+      inner sep=0pt
+    ] at ([xshift=\dimexpr #1bp*3/4 + #3bp*3/8\relax,yshift=-\dimexpr #2bp*3/4 + #4bp*3/8\relax]current page.north west) {};
+  \end{tikzpicture}%
+}
+
+\newcommand{\PosterNativeText}[6]{%
+  \PosterAt{#1}{#2}{%
+    \begin{minipage}{\PosterPx{#3}}
+      \sffamily\bfseries\color{#5}\fontsize{#6}{\numexpr#6+4\relax}\selectfont #4
+    \end{minipage}%
+  }%
+}
+
+\newcommand{\PosterHeader}[2]{%
+  \PosterAt{185}{28}{%
+    \begin{minipage}{\PosterPx{1875}}
+      \centering\sffamily
+      {\bfseries\color{PosterBlue}\fontsize{48}{54}\selectfont #1\par}
+    \end{minipage}
+  }%
+  \PosterAt{255}{170}{%
+    \begin{minipage}{\PosterPx{1735}}
+      \centering\sffamily
+      {\bfseries\fontsize{28}{32}\selectfont #2\par}
+    \end{minipage}
+  }%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[PosterBlue,line width=\PosterPx{8}]
+      ([xshift=\PosterPx{18},yshift=-\PosterPx{232}]current page.north west)
+      -- ++(\PosterPx{610},0);
+    \draw[PosterOrange,line width=\PosterPx{8}]
+      ([xshift=\PosterPx{628},yshift=-\PosterPx{232}]current page.north west)
+      -- ++(\PosterPx{1588},0);
+  \end{tikzpicture}%
+}
+
+\newcommand{\Blue}[1]{{\color{PosterBlue}\bfseries #1}}
+\newcommand{\SmallNote}[1]{{\color{PosterMuted}\fontsize{18}{21}\selectfont #1}}
+\newcommand{\PosterLead}[1]{{\color{PosterBlue}\bfseries #1}}
+\newcommand{\PosterDisplayEquation}[2][0.92]{%
+  \par\vspace{\PosterPx{2}}\noindent\makebox[\linewidth][c]{\resizebox{#1\linewidth}{!}{$\displaystyle #2$}}\par\vspace{\PosterPx{2}}%
+}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=0.08em,topsep=0.15em,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=0.08em,topsep=0.15em,parsep=0pt}
+
+\newenvironment{PosterNumberedList}{%
+  \begin{enumerate}[
+    label={\makebox[\PosterPx{30}][l]{\arabic*.}},
+    labelwidth=\PosterPx{30},
+    labelsep=\PosterPx{8},
+    leftmargin=\PosterPx{38},
+    itemindent=0pt,
+    listparindent=0pt,
+    itemsep=\PosterPx{8},
+    topsep=0pt,
+    partopsep=0pt,
+    parsep=0pt,
+    align=left
+  ]%
+}{%
+  \end{enumerate}%
+}
+
+\newenvironment{PosterBlueNumberedList}{%
+  \begin{enumerate}[
+    label={\makebox[\PosterPx{30}][l]{\color{PosterBlue}\bfseries\arabic*.}},
+    labelwidth=\PosterPx{30},
+    labelsep=\PosterPx{8},
+    leftmargin=\PosterPx{38},
+    itemindent=0pt,
+    listparindent=0pt,
+    itemsep=\PosterPx{8},
+    topsep=0pt,
+    partopsep=0pt,
+    parsep=0pt,
+    align=left
+  ]%
+}{%
+  \end{enumerate}%
+}
+
+\newenvironment{PosterRomanList}{%
+  \begin{enumerate}[
+    label={(\roman*)},
+    labelwidth=\PosterPx{34},
+    labelsep=\PosterPx{8},
+    leftmargin=\PosterPx{44},
+    itemindent=0pt,
+    listparindent=0pt,
+    itemsep=\PosterPx{4},
+    topsep=\PosterPx{4},
+    partopsep=0pt,
+    parsep=0pt,
+    align=left
+  ]%
+}{%
+  \end{enumerate}%
+}
+
+\newcommand{\PosterSubhead}[1]{%
+  \par\vspace{\PosterPx{5}}\noindent{\PosterLead{#1}}\par\vspace{\PosterPx{3}}%
+}
+
+\newenvironment{PosterResultTable}[1]{%
+  \par\vspace{\PosterPx{4}}\noindent
+  \setlength{\tabcolsep}{\PosterPx{8}}%
+  \renewcommand{\arraystretch}{1.10}%
+  \sffamily\fontsize{19}{22}\selectfont
+  \begin{tabular}{#1}%
+}{%
+  \end{tabular}\par\vspace{\PosterPx{6}}%
+}
+
+\newcommand{\PosterTableHeaderCell}[1]{%
+  \cellcolor{PptBlue}{\color{white}\bfseries #1}%
+}

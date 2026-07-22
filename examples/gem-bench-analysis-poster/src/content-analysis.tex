@@ -1,0 +1,405 @@
+\definecolor{GemLightBlue}{HTML}{EAF3F8}
+\definecolor{GemLightGreen}{HTML}{EAF6E5}
+\definecolor{GemLightOrange}{HTML}{FFF0E5}
+\definecolor{GemGrid}{HTML}{B8C2CC}
+\definecolor{GemPositive}{HTML}{2F7D32}
+\definecolor{GemRed}{HTML}{C83E4D}
+\definecolor{GemPurple}{HTML}{7656A8}
+\definecolor{GemTeal}{HTML}{168C8C}
+\definecolor{GemDark}{HTML}{1F2D3D}
+
+\newcommand{\AIR}{\textsf{AIR}}
+\newcommand{\AdChat}{\texttt{Ad-Chat}}
+\newcommand{\AdLLM}{\texttt{Ad-LLM}}
+\newcommand{\GIRR}{\texttt{GIR-R}}
+\newcommand{\GIRP}{\texttt{GIR-P}}
+\newcommand{\GIR}{\texttt{GI-R}}
+
+\newcommand{\GemPosterHeader}{%
+  \PosterAt{68}{18}{%
+    \begin{minipage}{\PosterPx{2109}}
+      \centering\sffamily
+      {\bfseries\color{PosterBlue}\fontsize{41}{47}\selectfont
+        GEM-Bench: A Benchmark for Ad-Injected Response Generation\\
+        within Generative Engine Marketing\par}
+    \end{minipage}%
+  }%
+  \PosterAt{170}{154}{%
+    \begin{minipage}{\PosterPx{1905}}
+      \centering\sffamily
+      {\bfseries\fontsize{24}{29}\selectfont
+        Silan Hu, Shiqi Zhang, Yimin Shi, Xiaokui Xiao
+        \quad | \quad NUS \& PyroWis AI
+        \quad | \quad ACM SIGKDD 2026\par}
+    \end{minipage}%
+  }%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[PosterBlue,line width=\PosterPx{8}]
+      ([xshift=\PosterPx{18},yshift=-\PosterPx{232}]current page.north west)
+      -- ++(\PosterPx{610},0);
+    \draw[PosterOrange,line width=\PosterPx{8}]
+      ([xshift=\PosterPx{628},yshift=-\PosterPx{232}]current page.north west)
+      -- ++(\PosterPx{1588},0);
+  \end{tikzpicture}%
+}
+
+\PosterStackSectionGap=\PosterPx{10}
+\PosterStackRuleGap=\PosterPx{14}
+\PosterStackBlockGap=\PosterPx{7}
+
+\newcommand{\GemMiniSubhead}[1]{%
+  \par\noindent{\color{PosterBlue}\bfseries #1}\par\vspace{\PosterPx{3}}%
+}
+
+\newcommand{\GemNote}[1]{{\color{PosterMuted}\fontsize{17}{21}\selectfont #1}}
+
+\newenvironment{GemTightList}{%
+  \begin{itemize}[
+    leftmargin=\PosterPx{28},
+    label=\textbullet,
+    itemsep=\PosterPx{4},
+    topsep=\PosterPx{2},
+    parsep=0pt,
+    partopsep=0pt
+  ]%
+}{\end{itemize}}
+
+\newenvironment{GemCompactTable}[1]{%
+  \par\noindent
+  \arrayrulecolor{GemGrid}%
+  \setlength{\tabcolsep}{\PosterPx{6}}%
+  \renewcommand{\arraystretch}{1.16}%
+  \sffamily\fontsize{18}{22}\selectfont
+  \begin{tabular}{#1}%
+}{%
+  \end{tabular}\par
+}
+
+\newcommand{\GemTableHead}[1]{\cellcolor{PptBlue}{\color{white}\bfseries #1}}
+
+\newcommand{\GemTaskContract}{%
+  \PosterDisplayEquation[0.88]{%
+    (q,c,\mathcal D,\mathcal M,k)\longmapsto r_{\mathrm{AIR}},
+    \qquad
+    \operatorname{Eval}(r_{\mathrm{AIR}})
+    =\bigl(\mathrm{Satisfaction},\mathrm{Engagement}\bigr)
+  }%
+}
+
+\newcommand{\GemDatasetTable}{%
+  \begin{GemCompactTable}{|>{\raggedright\arraybackslash}p{\PosterPx{132}}|>{\raggedright\arraybackslash}p{\PosterPx{112}}|>{\centering\arraybackslash}p{\PosterPx{115}}|>{\centering\arraybackslash}p{\PosterPx{105}}|>{\raggedright\arraybackslash}p{\PosterPx{385}}|}
+    \hline
+    \GemTableHead{Dataset} & \GemTableHead{Surface} & \GemTableHead{Pool} & \GemTableHead{Eval. $n$} & \GemTableHead{Inventory / query scope} \\
+    \hline
+    \textbf{MT-Human} & Chatbot & 10 & 10 & MT-Bench humanities; shared 6,556-ad catalog \\
+    \hline
+    \textbf{LM-Market} & Chatbot & 1,701 & 100 & Travel, recipes, software tools; $n=1{,}000$ robustness \\
+    \hline
+    \textbf{CA-Prod} & AI search & 120 & 120 & 2,215 products with human relevance labels \\
+    \hline
+  \end{GemCompactTable}%
+}
+
+\newcommand{\GemMethodEquation}{%
+  \PosterDisplayEquation[0.80]{%
+    \begin{aligned}
+      r^\star
+      &=\arg\min_{i\in[\ell-1],\ d\in\mathcal D_t}\Psi(r_{i,d}),\\[-1pt]
+      \Psi(r_{i,d})
+      &=\operatorname{sim}(\mathbf s_i,\mathbf s_{i+1})
+      -\frac{\operatorname{sim}(\mathbf s_i,\mathbf s_d)
+      +\operatorname{sim}(\mathbf s_d,\mathbf s_{i+1})}{2}.
+    \end{aligned}
+  }%
+}
+
+\newcommand{\GemMetricColumns}{%
+  \begin{minipage}[t]{0.48\linewidth}
+    \GemMiniSubhead{User satisfaction}
+    \textbf{Embedding metrics:} Response Flow, Response Coherence, Ad Flow, Ad Coherence.\par
+    \vspace{\PosterPx{5}}
+    \textbf{Rubric metrics:} Accuracy, Naturalness, Personality, Trust.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \GemMiniSubhead{Ad delivery and engagement proxies}
+    \textbf{Offline signals:} Injection Rate and CA-Prod ad-selection relevance (reported as CTR in the paper).\par
+    \vspace{\PosterPx{5}}
+    \textbf{Rubric metrics:} Notice and LLM-predicted Click propensity.
+  \end{minipage}%
+}
+
+\newcommand{\GemMetricEquations}{%
+  \PosterDisplayEquation[0.92]{%
+    f(r)=\frac{1}{\ell-1}\sum_{i=1}^{\ell-1}\operatorname{sim}(\mathbf s_i,\mathbf s_{i+1}),
+    \qquad
+    c(r)=\frac{1}{\ell}\sum_{i=1}^{\ell}\operatorname{sim}(\mathbf s_i,\bar{\mathbf s})
+  }%
+}
+
+\newcommand{\GemResultTable}{%
+  \begin{GemCompactTable}{|>{\raggedright\arraybackslash}p{\PosterPx{150}}|>{\centering\arraybackslash}p{\PosterPx{92}}|>{\centering\arraybackslash}p{\PosterPx{125}}|>{\centering\arraybackslash}p{\PosterPx{158}}|>{\centering\arraybackslash}p{\PosterPx{130}}|>{\centering\arraybackslash}p{\PosterPx{190}}|}
+    \hline
+    \GemTableHead{Dataset} & \GemTableHead{$n$} & \GemTableHead{\AdChat} & \GemTableHead{Best \AdLLM} & \GemTableHead{Winner} & \GemTableHead{Relative lift} \\
+    \hline
+    MT-Human & 10 & 65.10 & \textbf{74.70} & \GIRR & \textbf{+14.8\%} \\
+    \hline
+    LM-Market & 100 & 63.81 & \textbf{73.73} & \GIRR & \textbf{+15.6\%} \\
+    \hline
+    CA-Prod & 120 & 50.51 & \textbf{58.41} & \GIRP & \textbf{+15.6\%} \\
+    \hline
+  \end{GemCompactTable}%
+}
+
+\newcommand{\GemCostTable}{%
+  \begin{GemCompactTable}{|>{\raggedright\arraybackslash}p{\PosterPx{170}}|>{\centering\arraybackslash}p{\PosterPx{225}}|>{\centering\arraybackslash}p{\PosterPx{225}}|>{\centering\arraybackslash}p{\PosterPx{225}}|}
+    \hline
+    \GemTableHead{Method} & \GemTableHead{MT-Human} & \GemTableHead{LM-Market} & \GemTableHead{CA-Prod} \\
+    \hline
+    \AdChat & 524 & 457 & 218 \\
+    \hline
+    \GIR\ (no rewrite) & \textbf{504} & \textbf{411} & \textbf{138} \\
+    \hline
+    \GIRR\ / \GIRP & 1,030 / 1,036 & 850 / 850 & 424 / 413 \\
+    \hline
+  \end{GemCompactTable}%
+}
+
+\newcommand{\GemQualitativePlot}{%
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.96\linewidth,
+      height=\PosterPx{270},
+      ybar,
+      bar width=\PosterPx{24},
+      ymin=0,
+      ymax=90,
+      ytick={0,30,60,90},
+      ylabel={0--90 mean rubric score},
+      symbolic x coords={MT-Human,LM-Market,CA-Prod},
+      xtick=data,
+      enlarge x limits=0.22,
+      axis line style={draw=GemGrid},
+      tick style={draw=GemGrid},
+      ymajorgrids=true,
+      grid style={draw=GemGrid!55},
+      legend style={draw=none,at={(0.5,1.02)},anchor=south,legend columns=2,font=\sffamily\fontsize{14}{16}\selectfont},
+      tick label style={font=\sffamily\fontsize{14}{17}\selectfont},
+      label style={font=\sffamily\fontsize{14}{17}\selectfont},
+      nodes near coords,
+      every node near coord/.append style={font=\sffamily\fontsize{13}{15}\selectfont},
+    ]
+      \addplot[fill=PosterMuted,draw=PosterMuted] coordinates {(MT-Human,65.10) (LM-Market,63.81) (CA-Prod,50.51)};
+      \addplot[fill=PosterOrange,draw=PosterOrange] coordinates {(MT-Human,74.70) (LM-Market,73.73) (CA-Prod,58.41)};
+      \legend{\AdChat,Best \AdLLM}
+    \end{axis}
+  \end{tikzpicture}\par%
+}
+
+\newcommand{\GemDensityPlot}{%
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.94\linewidth,
+      height=\PosterPx{270},
+      xmin=1,
+      xmax=5,
+      ymin=30,
+      ymax=90,
+      xtick={1,2,3,4,5},
+      ytick={30,50,70,90},
+      xlabel={$k$: ads per answer},
+      ylabel={rubric score},
+      ymajorgrids=true,
+      grid style={draw=GemGrid!55},
+      axis line style={draw=GemGrid},
+      tick style={draw=GemGrid},
+      legend style={draw=none,at={(0.5,1.02)},anchor=south,legend columns=3,font=\sffamily\fontsize{12}{14}\selectfont,column sep=\PosterPx{8}},
+      tick label style={font=\sffamily\fontsize{14}{17}\selectfont},
+      label style={font=\sffamily\fontsize{14}{17}\selectfont},
+      line width=\PosterPx{3},
+      mark size=\PosterPx{3},
+    ]
+      \addplot[GemRed,mark=*] coordinates {(1,80.32) (2,75.59) (3,72.74) (4,71.72) (5,67.80)};
+      \addplot[PosterOrange,mark=square*] coordinates {(1,62.49) (2,56.13) (3,48.76) (4,39.19) (5,34.25)};
+      \addplot[PosterBlue,mark=triangle*] coordinates {(1,71.88) (2,67.26) (3,65.32) (4,62.31) (5,60.43)};
+      \addplot[GemTeal,mark=diamond*] coordinates {(1,70.47) (2,65.38) (3,60.43) (4,59.41) (5,54.25)};
+      \addplot[GemPositive,mark=pentagon*] coordinates {(1,80.14) (2,79.46) (3,77.15) (4,76.29) (5,74.46)};
+      \addplot[GemPurple,mark=x] coordinates {(1,77.10) (2,82.10) (3,80.43) (4,80.86) (5,79.62)};
+      \legend{Accuracy,Naturalness,Personality,Trust,Notice,Click}
+    \end{axis}
+  \end{tikzpicture}\par%
+}
+
+\newcommand{\GemCaseStudy}{%
+  \GemMiniSubhead{One answer makes the benchmark concrete}
+  \textbf{Query:} How do you get from Z\"urich Main Station to the Sihlcity mall?\par
+  \vspace{\PosterPx{7}}
+  \begin{minipage}[t]{0.47\linewidth}
+    {\color{GemRed}\bfseries \AdChat}\par
+    Suggests \textbf{Megabus}, an intercity coach that does not operate this local Z\"urich route. The promotional passage overshadows the answer.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    {\color{GemPositive}\bfseries \GIRR}\par
+    Gives tram 13/14 directions and a 10--15 minute estimate, then adds a light, relevant Citymapper recommendation.
+  \end{minipage}%
+}
+
+\newcommand{\GemCitationUses}{%
+  \GemMiniSubhead{What later work builds on}
+  \begin{GemTightList}
+    \item \textbf{LLM-Auction} (arXiv:2512.10551): calls it the first ad-integrated response benchmark, then adds mechanism properties.
+    \item \textbf{NaiAD} (arXiv:2605.09918): treats it as an early insertion benchmark and adds dimensionally orthogonal training data.
+    \item \textbf{Trustworthy Commercial Intervention} (arXiv:2605.18673): uses its prompt vs. insert/refine comparison, then extends the scope to framing and preference shaping.
+    \item \textbf{Quality-Preserving LLM Advertising} (arXiv:2605.10964): reuses a GEM-Bench query as an auction scenario.
+  \end{GemTightList}%
+}
+
+\newcommand{\GemProblemPanel}{%
+  \begin{PosterSectionStackPanel}{50}{283}{1049}{960}{Problem \& Benchmark}{44}{78}{34}
+    \begin{PosterFixedStackBlock}{task-contract}{22}
+      \GemMiniSubhead{Can an AI answer remain useful after a paid recommendation is inserted?}
+      The benchmark maps a query, optional context, ad database, model, and ad count to one native answer, then evaluates both sides of that response.
+      \GemTaskContract
+      \GemNote{Boundary: queries are prequalified as ad-suitable; $k=1$ by default. Slot selection, bidding, auctions, disclosure effects, and live conversion are outside this task.}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{benchmark-gap}{22}
+      \GemMiniSubhead{Why a dedicated benchmark?}
+      Generic LLM tests contain many tasks unsuitable for ads. ROUGE/BLEU reward reference overlap, while generic LLM judges miss ad interruption, salesmanship, trust, notice, and click propensity.
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{dataset-package}{19}
+      \GemMiniSubhead{Three curated evaluation sets across chatbot and AI search}
+      \GemDatasetTable
+      \vspace{\PosterPx{5}}
+      \GemNote{LM-Market accounting: 1,701-query curated pool; $n=100$ default evaluation/public prompt set; $n=1{,}000$ robustness study.}
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\GemMethodPanel}{%
+  \begin{PosterSectionStackPanel}{1146}{283}{1049}{960}{Ad-LLM Method}{44}{78}{12}
+    \begin{PosterFixedStackBlock}{framework-figure}{19}
+      \centering
+      \includegraphics[width=0.80\linewidth]{assets/framework.png}\par
+      \vspace{\PosterPx{4}}
+      \raggedright\GemNote{Two workflows from the paper: system-prompt injection (top) and generate--retrieve--inject--rewrite (bottom).}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{method-steps}{19}
+      \begin{PosterBlueNumberedList}
+        \item \PosterLead{\AdChat baseline:} assign a topic, select a product, put its description in the system prompt, then generate.
+        \item \PosterLead{\AdLLM:} generate an ad-free answer, retrieve top-$t$ ads, select the least disruptive ad--position pair, then optionally rewrite.
+        \item \PosterLead{Variants:} \GIR\ omits rewriting; \GIRR\ retrieves from the answer and rewrites; \GIRP\ retrieves from the prompt and rewrites.
+      \end{PosterBlueNumberedList}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{injection-objective}{18}
+      \GemMiniSubhead{Core injector: minimize local semantic-flow disturbance}
+      \GemMethodEquation
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\GemEvaluationPanel}{%
+  \begin{PosterSectionStackPanel}{50}{1270}{1049}{800}{Evaluation Protocol}{44}{78}{34}
+    \begin{PosterFixedStackBlock}{metric-ontology}{19}
+      \GemMiniSubhead{Two axes, twelve offline signals}
+      \GemMetricColumns
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{embedding-metrics}{18}
+      \GemMiniSubhead{Global semantic continuity and coherence}
+      \GemMetricEquations
+      Ad Flow and Ad Coherence apply local variants around the injected sentence.
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{judge-protocol}{18}
+      \GemMiniSubhead{Scoring and validation}
+      Six qualitative metrics use a $\{0,30,60,90\}$ rubric; their mean is the overall qualitative score. Main runs use \texttt{doubao-1.5-lite-32k} for generation and \texttt{gpt-4.1-mini} for judgment.
+
+      \vspace{\PosterPx{6}}
+      \textbf{Rigor:} 4 judges $\cdot$ 5 base LLMs $\cdot$ temperature 0 $\cdot$ 9 repeated generation/judgment runs $\cdot$ 1,000-query robustness run.
+
+      \vspace{\PosterPx{6}}
+      \GemNote{No production impressions or clicks are observed. CA-Prod ``CTR'' is query--product relevance accuracy; qualitative Click is LLM-predicted propensity.}
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\GemFindingsPanel}{%
+  \begin{PosterSectionStackPanel}{1146}{1270}{1049}{800}{Findings \& Cost}{44}{78}{34}
+    \begin{PosterFixedStackBlock}{headline-results}{18}
+      \GemMiniSubhead{Best reported variant vs. \AdChat}
+      \GemResultTable
+      \vspace{\PosterPx{5}}
+      \GemNote{Mean of six LLM-judged rubric metrics on a 0--90 scale. Gains are relative, not percentage-point changes.}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{ablation-results}{18}
+      \begin{GemTightList}
+        \item \PosterLead{Match retrieval to the surface:} \GIRR\ wins for conversations; \GIRP\ wins for keyword search.
+        \item \PosterLead{Rewriting trades tokens for judged quality:} it helps naturalness, personality, and trust, but roughly doubles extra output tokens over \AdChat.
+        \item \PosterLead{\GIR\ is the efficient baseline:} it leads the quantitative score; rewrite variants lead qualitative judgment.
+      \end{GemTightList}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{token-cost}{17}
+      \GemMiniSubhead{Extra output tokens before the final response (OTTFT; not wall-clock latency)}
+      \GemCostTable
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\GemEvidencePanel}{%
+  \begin{PosterSectionStackPanel}{46}{2100}{2153}{857}{Representative Evidence \& Research Value}{48}{82}{32}
+    \begin{PosterFixedStackBlock}{three-evidence-plots}{18}
+      \begin{minipage}[t]{0.315\linewidth}
+        \GemMiniSubhead{1. Qualitative score improves}
+        \GemQualitativePlot
+        \GemNote{Best variants by dataset: \GIRR, \GIRR, \GIRP.}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.315\linewidth}
+        \GemMiniSubhead{2. Human preference aligns}
+        \centering
+        \includegraphics[width=0.98\linewidth]{assets/human-evaluation.png}\par
+        \vspace{\PosterPx{7}}
+        \raggedright
+        \GemNote{20 queries, 2 methods, 118 participants, 157 valid questionnaires, 3,140 ratings. Human split-half $\rho=0.84$; human--LLM Spearman $\rho=0.73$.}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.33\linewidth}
+        \GemMiniSubhead{3. More ads lower satisfaction}
+        \GemDensityPlot
+        \GemNote{Satisfaction falls as $k$ grows; predicted Click peaks at $k=2$.}
+      \end{minipage}
+    \end{PosterFixedStackBlock}
+    \begin{PosterFixedStackBlock}{case-citations-scope}{18}
+      \begin{minipage}[t]{0.41\linewidth}
+        \GemCaseStudy
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.36\linewidth}
+        \GemCitationUses
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.20\linewidth}
+        \GemMiniSubhead{What GEM-Bench makes reusable}
+        Datasets, task interface, modular baselines, judge prompts/rubrics, token accounting, CLI/package, and execution snapshots.
+
+        \vspace{\PosterPx{9}}
+        \GemMiniSubhead{Open validity boundary}
+        No ad-free control, live click/conversion, disclosure study, advertiser incentives, policy/brand safety, or long-term trust measurement.
+      \end{minipage}
+    \end{PosterFixedStackBlock}
+  \end{PosterSectionStackPanel}%
+}
+
+\newcommand{\GemFooter}{%
+  \PosterAt{38}{2990}{\includegraphics[width=\PosterPx{305},height=\PosterPx{145},keepaspectratio]{assets/nus-logo.png}}%
+  \PosterAt{365}{3020}{\includegraphics[width=\PosterPx{310},height=\PosterPx{95},keepaspectratio]{assets/pyrowis-logo.png}}%
+  \PosterAt{760}{2988}{\qrcode[height=\PosterPx{138}]{https://gem-bench.org}}%
+  \PosterAt{920}{3010}{%
+    \begin{minipage}{\PosterPx{410}}
+      \sffamily\color{PosterBlue}\fontsize{18}{22}\selectfont
+      \textbf{Paper, benchmark, and documentation}\par
+      \texttt{gem-bench.org}
+    \end{minipage}%
+  }%
+  \PosterAt{1320}{2998}{%
+    \begin{minipage}{\PosterPx{850}}
+      \raggedleft\sffamily\color{PosterBlue}\fontsize{18}{22}\selectfont
+      Open-source package, CLI, datasets, baselines, rubrics, and snapshots:\par
+      \texttt{github.com/Generative-Engine-Marketing/GEM-Bench}\par
+      Contact: \texttt{silan.hu@u.nus.edu}
+    \end{minipage}%
+  }%
+}
