@@ -17,11 +17,12 @@
 \RequirePackage{anyfontsize}
 \usetikzlibrary{arrows.meta,shapes.arrows}
 
-% PowerPoint canvas exported by artifact-tool: 2245 x 3179 px at 96 dpi.
-\newcommand{\PosterCanvasWidthPx}{2245}
-\newcommand{\PosterCanvasHeightPx}{3179}
-\newcommand{\PosterPaperWidth}{23.3854167in}
-\newcommand{\PosterPaperHeight}{33.1145833in}
+% Projects may define these before loading the core to select another physical
+% paper size while preserving the 2245 x 3179 logical design canvas.
+\providecommand{\PosterCanvasWidthPx}{2245}
+\providecommand{\PosterCanvasHeightPx}{3179}
+\providecommand{\PosterPaperWidth}{23.3854167in}
+\providecommand{\PosterPaperHeight}{33.1145833in}
 
 \geometry{
   paperwidth=\PosterPaperWidth,
@@ -46,10 +47,10 @@
 \definecolor{PptGreen}{HTML}{70AD47}
 \definecolor{PptDarkGreen}{HTML}{548235}
 
-% Convert PPT pixels to TeX dimensions. PowerPoint uses 96 px per inch, while
-% PDF big points use 72 bp per inch, so 1 px = 0.75 bp. This avoids constructing
-% huge intermediate dimensions such as 1745in before division.
-\newcommand{\PosterPx}[1]{\dimexpr #1bp*3/4\relax}
+% Convert logical canvas pixels to TeX dimensions. The A1 default uses
+% 1 px = 0.75 bp. Projects can provide a different overflow-safe mapping
+% before loading the core when selecting another physical paper size.
+\providecommand{\PosterPx}[1]{\dimexpr #1bp*3/4\relax}
 
 \newcommand{\PosterAt}[3]{%
   \begin{tikzpicture}[remember picture,overlay]

@@ -1,0 +1,28 @@
+\documentclass[tikz,border=0pt]{standalone}
+
+\usepackage{graphicx}
+
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \node[anchor=south west,inner sep=0pt] at (0,0) {%
+    \includegraphics{assets/paper/human_evalution.pdf}%
+  };
+
+  % Re-typeset both labels together so the family-level names share one font,
+  % origin, and line spacing while all paper geometry remains untouched.
+  \fill[white] (286,43) rectangle (334,57);
+  \fill[white] (286,27) rectangle (334,41);
+  \node[
+    anchor=south west,
+    inner sep=0pt,
+    text=black,
+    font=\rmfamily\fontsize{10}{12}\selectfont
+  ] at (289.733,45.4) {Ad-Chat};
+  \node[
+    anchor=south west,
+    inner sep=0pt,
+    text=black,
+    font=\rmfamily\fontsize{10}{12}\selectfont
+  ] at (289.733,29.2) {Ad-LLM};
+\end{tikzpicture}
+\end{document}

@@ -5,7 +5,9 @@ from PIL import Image, ImageStat
 ROOT = Path(__file__).resolve().parents[1]
 RENDERED = ROOT / "build" / "rendered" / "main.png"
 
-EXPECTED_SIZE = (2245, 3179)
+PAPER_SIZE_MM = (841, 1189)
+RENDER_DPI = 96
+EXPECTED_SIZE = tuple(round(mm / 25.4 * RENDER_DPI) for mm in PAPER_SIZE_MM)
 MAX_LIGHTNESS_MEAN = 252.0
 MIN_LIGHTNESS_STDDEV = 8.0
 

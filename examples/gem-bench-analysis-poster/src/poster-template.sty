@@ -1,7 +1,12 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{poster-template}[2026/07/23 compatibility wrapper for GEM-Bench KDD poster]
+\ProvidesPackage{poster-template}[2026/08/03 A0 wrapper for GEM-Bench KDD poster]
+\newcommand{\PosterPaperWidth}{841mm}
+\newcommand{\PosterPaperHeight}{1189mm}
+\newcommand{\PosterPx}[1]{\dimexpr #1bp+#1bp/17\relax}
 \RequirePackage{poster-template-core}
-\RequirePackage{pgfplots}
 \RequirePackage{qrcode}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{calc,positioning,plotmarks}
+\RequirePackage{fontspec}
+\usetikzlibrary{calc,positioning}
+
+\setsansfont{Avenir Next}
+\renewcommand{\familydefault}{\sfdefault}
